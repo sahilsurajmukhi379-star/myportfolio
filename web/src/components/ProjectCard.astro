@@ -1,0 +1,26 @@
+---
+import {urlFor} from '../lib/sanity'
+const {project, index = 0} = Astro.props
+const num = String(index + 1).padStart(2, '0')
+---
+<article class={`pwrap reveal d${(index % 3) + 1}`}>
+  <div class="pcard" data-tilt>
+    <div class="pmedia">
+      {project.image
+        ? <img src={urlFor(project.image).width(800).height(520).url()} alt={project.title} loading="lazy" />
+        : <div class="pplace">🚀</div>}
+      <span class="pnum">{num}</span>
+      <div class="poverlay">
+        {project.liveUrl && <a class="pbtn" href={project.liveUrl} target="_blank" rel="noopener">Live site ↗</a>}
+        {project.repoUrl && <a class="pbtn ghost" href={project.repoUrl} target="_blank" rel="noopener">Code ↗</a>}
+      </div>
+    </div>
+    <div class="pbody">
+      <h3>{project.title}</h3>
+      <p>{project.description}</p>
+      <div class="tag-row">
+        {project.tags?.map((t: string) => <span class="tag">{t}</span>)}
+      </div>
+    </div>
+  </div>
+</article>

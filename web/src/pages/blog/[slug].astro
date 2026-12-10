@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import {PortableText} from 'astro-portabletext'
+import {sanityClient, urlFor} from '../../lib/sanity'
+
+export async function getStaticPaths() {
+  const posts = await sanityClient.fetch(`*[_type == "post" && defined(slug.current)]{
+    title, "slug": slug.current, publishedAt, excerpt, coverImage, body
+  }`)
+  return posts.map((post: any) => ({
+    params: {slug: post.slug},
+    props: {post},
+  }))
+}
+
+const post: any = Astro.props.post
+---
+<Layout title={post.title} description={post.excerpt}>
+  <div class="container narrow">
+    <a href="/blog" class="back">← Back to blog</a>
+    <div class="post-head">
+      {post.publishedAt && <span class="meta">{new Date(post.publishedAt).toLocaleDateString('en-US', {dateStyle: 'long'})}</span>}
+      <h1>{post.title}</h1>
+    </div>
+    {post.coverImage && (
+      <img class="post-cover" src={urlFor(post.coverImage).width(1200).url()} alt={post.title} />
+    )}
+    <div class="prose">
+      <PortableText value={post.body} />
+    </div>
+  </div>
+</Layout>

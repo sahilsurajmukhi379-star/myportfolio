@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import {sanityClient, urlFor} from '../../lib/sanity'
+
+const posts: any[] = await sanityClient.fetch(`
+  *[_type == "post" && defined(slug.current)] | order(publishedAt desc){
+    title, "slug": slug.current, publishedAt, excerpt, coverImage
+  }
+`)
+---
+<Layout title="Blog">
+  <div class="container">
+    <div class="page-title">
+      <h1>Blog</h1>
+      <p>Notes on what I'm building and learning.</p>
+    </div>
+    <div class="grid">
+      {posts.map((post) => (
+        <a class="card" href={`/blog/${post.slug}`}>
+          {post.coverImage
+            ? <img class="card-img" src={urlFor(post.coverImage).width(700).height(440).url()} alt={post.title} />
+            : <div class="card-img placeholder">✍️</div>}
+          <div class="card-body">
+            {post.publishedAt && <span class="meta">{new Date(post.publishedAt).toLocaleDateString('en-US', {dateStyle: 'medium'})}</span>}
+            <h3>{post.title}</h3>
+            <p>{post.excerpt}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>

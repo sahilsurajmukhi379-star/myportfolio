@@ -1,0 +1,175 @@
+---
+import '../styles/global.css'
+const {title = 'My Portfolio', description = 'Portfolio and blog'} = Astro.props
+const path = Astro.url.pathname
+const links = [
+  {href: '/', label: 'Home'},
+  {href: '/projects', label: 'Projects'},
+  {href: '/blog', label: 'Blog'},
+]
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="progress" id="progress"></div>
+           <script>
+      // Scroll reveal (all variants)
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('visible')
+              io.unobserve(e.target)
+            }
+          })
+        },
+        {threshold: 0.15}
+      )
+      document
+        .querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .skill')
+        .forEach((el) => io.observe(el))
+
+      // Count-up numbers
+      const co = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return
+            const el = e.target as HTMLElement
+            const target = Number(el.dataset.count)
+            const suffix = el.dataset.suffix || ''
+            const start = performance.now()
+            const step = (now: number) => {
+              const p = Math.min((now - start) / 1600, 1)
+              const eased = 1 - Math.pow(1 - p, 3)
+              el.textContent = Math.round(target * eased) + suffix
+              if (p < 1) requestAnimationFrame(step)
+            }
+            requestAnimationFrame(step)
+            co.unobserve(el)
+          })
+        },
+        {threshold: 0.6}
+      )
+      document.querySelectorAll('[data-count]').forEach((el) => co.observe(el))
+
+      // Skill card spotlight follows the mouse
+      document.querySelectorAll<HTMLElement>('.skill').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect()
+          card.style.setProperty('--mx', e.clientX - r.left + 'px')
+          card.style.setProperty('--my', e.clientY - r.top + 'px')
+        })
+      })
+
+      // Timeline line draws as you scroll
+      const tl = document.querySelector<HTMLElement>('.timeline')
+      if (tl) {
+        const update = () => {
+          const r = tl.getBoundingClientRect()
+          const p = Math.min(Math.max((window.innerHeight * 0.6 - r.top) / r.height, 0), 1)
+          tl.style.setProperty('--progress', p * 100 + '%')
+        }
+        window.addEventListener('scroll', update, {passive: true})
+        update()
+      }
+
+      // Typing effect
+      const typed = document.querySelector('.typed')
+      if (typed) {
+        const words = ['websites.', 'online stores.', 'automations.', 'AI agents.']
+        let w = 0, c = 0, deleting = false
+        const tick = () => {
+          const word = words[w]
+          typed.textContent = deleting ? word.slice(0, c--) : word.slice(0, c++)
+          let delay = deleting ? 50 : 100
+          if (!deleting && c > word.length) { deleting = true; delay = 1500 }
+          else if (deleting && c < 0) { deleting = false; w = (w + 1) % words.length; c = 0; delay = 400 }
+          setTimeout(tick, delay)
+        }
+        tick()
+      }
+            // Copy email button
+      document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy || '')
+            btn.textContent = 'Copied!'
+            btn.classList.add('done')
+            setTimeout(() => {
+              btn.textContent = 'Copy'
+              btn.classList.remove('done')
+            }, 1800)
+          } catch {
+            btn.textContent = 'Press Ctrl+C'
+          }
+        })
+      })
+
+      // CTA spotlight follows the mouse
+      document.querySelectorAll<HTMLElement>('.cta2-inner').forEach((box) => {
+        box.addEventListener('mousemove', (e) => {
+          const r = box.getBoundingClientRect()
+          box.style.setProperty('--mx', e.clientX - r.left + 'px')
+          box.style.setProperty('--my', e.clientY - r.top + 'px')
+        })
+      })
+            // Scroll progress bar
+      const bar = document.getElementById('progress')
+      if (bar) {
+        const setBar = () => {
+          const h = document.documentElement.scrollHeight - window.innerHeight
+          bar.style.transform = `scaleX(${h > 0 ? window.scrollY / h : 0})`
+        }
+        window.addEventListener('scroll', setBar, {passive: true})
+        setBar()
+      }
+
+      // 3D tilt + glare on project cards
+      document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect()
+          const x = (e.clientX - r.left) / r.width
+          const y = (e.clientY - r.top) / r.height
+          card.style.setProperty('--ry', (x - 0.5) * 10 + 'deg')
+          card.style.setProperty('--rx', (0.5 - y) * 10 + 'deg')
+          card.style.setProperty('--mx', x * 100 + '%')
+          card.style.setProperty('--my', y * 100 + '%')
+        })
+        card.addEventListener('mouseleave', () => {
+          card.style.setProperty('--rx', '0deg')
+          card.style.setProperty('--ry', '0deg')
+        })
+      })
+    </script>
+    <header class="site-header">
+      <nav class="container nav">
+        <a href="/" class="logo">Sahil<span>Surajmukhi</span></a>
+        <div class="nav-links">
+          {links.map((l) => (
+            <a
+              href={l.href}
+              class={(l.href === '/' ? path === '/' : path.startsWith(l.href)) ? 'active' : ''}
+            >{l.label}</a>
+          ))}
+        </div>
+      </nav>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© {new Date().getFullYear()} Sahil Surajmukhi. Built with Astro and Sanity.</span>
+        <span>
+          <a href="https://github.com/">GitHub</a> ·
+          <a href="https://linkedin.com/">LinkedIn</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

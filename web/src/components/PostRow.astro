@@ -1,0 +1,22 @@
+---
+import {urlFor} from '../lib/sanity'
+const {post, index = 0} = Astro.props
+const num = String(index + 1).padStart(2, '0')
+---
+<a class={`brow reveal d${(index % 3) + 1}`} href={`/blog/${post.slug}`}>
+  <span class="bidx">{num}</span>
+  <div class="bmain">
+    <div class="bmeta">
+      {post.publishedAt && <span>{new Date(post.publishedAt).toLocaleDateString('en-US', {dateStyle: 'medium'})}</span>}
+      {post.readTime > 0 && <span>· {post.readTime} min read</span>}
+    </div>
+    <h3>{post.title}</h3>
+    <p>{post.excerpt}</p>
+  </div>
+  <div class="bthumb">
+    {post.coverImage
+      ? <img src={urlFor(post.coverImage).width(480).height(320).url()} alt={post.title} loading="lazy" />
+      : <span>✍️</span>}
+  </div>
+  <span class="barrow">↗</span>
+</a>

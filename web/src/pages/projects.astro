@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro'
+import {sanityClient, urlFor} from '../lib/sanity'
+
+const projects: any[] = await sanityClient.fetch(
+  `*[_type == "project"] | order(_createdAt desc){title, description, image, liveUrl, repoUrl, tags}`
+)
+---
+<Layout title="Projects">
+  <div class="container">
+    <div class="page-title">
+      <h1>Projects</h1>
+      <p>Things I've built and shipped.</p>
+    </div>
+    <div class="grid">
+      {projects.map((p) => (
+        <article class="card">
+          {p.image
+            ? <img class="card-img" src={urlFor(p.image).width(700).height(440).url()} alt={p.title} />
+            : <div class="card-img placeholder">🚀</div>}
+          <div class="card-body">
+            <h3>{p.title}</h3>
+            <p>{p.description}</p>
+            <div class="tag-row">{p.tags?.map((t: string) => <span class="tag">{t}</span>)}</div>
+            <div class="card-links">
+              {p.liveUrl && <a href={p.liveUrl}>Live site ↗</a>}
+              {p.repoUrl && <a href={p.repoUrl}>Code ↗</a>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>

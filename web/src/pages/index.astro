@@ -1,0 +1,211 @@
+---
+import Layout from '../layouts/Layout.astro'
+import {sanityClient, urlFor} from '../lib/sanity'
+import ProjectCard from '../components/ProjectCard.astro'
+import PostRow from '../components/PostRow.astro'
+
+const projects: any[] = await sanityClient.fetch(
+  `*[_type == "project"] | order(_createdAt desc)[0...3]{title, description, image, liveUrl, repoUrl, tags}`
+)
+const posts: any[] = await sanityClient.fetch(
+  `*[_type == "post" && defined(slug.current)] | order(publishedAt desc)[0...3]{
+    title, "slug": slug.current, publishedAt, excerpt, coverImage,
+    "readTime": round(length(string::split(pt::text(body), " ")) / 200)
+  }`
+)
+
+const about: any = (await sanityClient.fetch(`*[_type == "about"][0]`)) ?? {}
+
+const skills: any[] = await sanityClient.fetch(
+  `*[_type == "skill"] | order(order asc){name, icon, desc, level}`
+)
+
+// The scrolling strip uses your skill names automatically
+const tools: string[] = skills.map((s) => s.name)
+const levelLabel = (n: number) =>
+  n >= 85 ? 'Expert' : n >= 70 ? 'Advanced' : n >= 55 ? 'Intermediate' : 'Learning'
+
+// Still hard-coded until we move Journey into Sanity
+const timeline = [
+  {when: '2025 - Present', title: 'Full-time Web Developer', text: 'Now working full time at Oxeenit Pro Solutions, building websites, e-commerce stores, and AI-powered automations for clients.'},
+  {when: '2024', title: 'Joined Oxeenit Pro Solutions', text: 'Started my career and completed 6 months of intensive training in web development and automation.'},
+]
+---
+<Layout title="Sahil Surajmukhi | Web Developer">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="container">
+      <span class="badge"><i></i> Open to new opportunities</span>
+      <h1>Hi, I'm <span class="gradient-text">Sahil Surajmukhi</span>. I build <span class="typed">websites.</span><span class="cursor"></span></h1>
+      <p class="lead">
+        Web developer at Oxeenit Pro Solutions. I build websites, online stores,
+        and AI-powered automations that help businesses grow.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/projects">View my work</a>
+        <a class="btn btn-ghost" href="/blog">Read the blog</a>
+      </div>
+      <div class="chips">
+        <span class="chip">WordPress</span>
+        <span class="chip">Shopify</span>
+        <span class="chip">GoHighLevel</span>
+        <span class="chip">n8n</span>
+        <span class="chip">Voice AI</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="about">
+        <div class="about-visual reveal-scale">
+          <div class="avatar-wrap">
+            <div class="avatar">
+              {about.photo
+                ? <img src={urlFor(about.photo).width(640).height(640).url()} alt="Profile photo" />
+                : '👨‍💻'}
+            </div>
+            {about.floatTags?.slice(0, 3).map((t: string, i: number) => (
+              <span class={`float-tag t${i + 1}`}>{t}</span>
+            ))}
+          </div>
+        </div>
+
+        <div class="about-text">
+          <span class="eyebrow reveal-right">{about.eyebrow}</span>
+          <h2 class="reveal-right d1">{about.heading}</h2>
+          {about.paragraphs?.map((p: string, i: number) => (
+            <p class={`reveal-right d${Math.min(i + 2, 4)}`}>{p}</p>
+          ))}
+        </div>
+      </div>
+
+      <div class="stats">
+        {about.stats?.map((s: any, i: number) => (
+          <div class={`stat reveal d${(i % 4) + 1}`}>
+            <strong data-count={s.value} data-suffix={s.suffix ?? ''}>0{s.suffix ?? ''}</strong>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="section">
+    <div class="container">
+      <div class="center-head reveal">
+        <span class="eyebrow">What I do</span>
+        <h2>Skills and tools</h2>
+        <p class="section-sub">Technologies I use to design, build, and ship.</p>
+      </div>
+
+      <div class="skills-grid">
+        {skills.map((s, i) => (
+          <div class={`skill reveal-scale d${(i % 3) + 1}`} style={`--level:${s.level ?? 0}`}>
+            <div class="ring"><span>{s.icon}</span></div>
+            <div class="skill-info">
+              <h3>{s.name}</h3>
+              <p>{s.desc}</p>
+              <div class="skill-meta">
+                <b data-count={s.level ?? 0} data-suffix="%">0%</b>
+                <em>{levelLabel(s.level ?? 0)}</em>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {tools.length > 0 && (
+        <div class="marquee reveal">
+          <div class="marquee-track">
+            {[...tools, ...tools].map((t) => <span class="tool">{t}</span>)}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- JOURNEY -->
+  <section class="section">
+    <div class="container">
+      <div class="center-head reveal">
+        <span class="eyebrow">My path</span>
+        <h2>Journey</h2>
+        <p class="section-sub">The milestones that got me here.</p>
+      </div>
+
+      <div class="timeline">
+        {timeline.map((t, i) => (
+          <div class={`t-item ${i % 2 === 0 ? 'reveal-left' : 'reveal-right'}`}>
+            <div class="t-card">
+              <span class="when">{t.when}</span>
+              <h3>{t.title}</h3>
+              <p>{t.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Featured projects</h2>
+        <a href="/projects">View all →</a>
+      </div>
+      <div class="grid">
+        {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Latest posts</h2>
+        <a href="/blog">All posts →</a>
+      </div>
+      <div class="blist">
+        {posts.map((post, i) => <PostRow post={post} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta2 reveal-scale">
+        <div class="cta2-inner">
+          <div class="orb one"></div>
+          <div class="orb two"></div>
+
+          <span class="badge"><i></i> Available for new projects</span>
+          <h2>Have an idea?<br /><span class="gradient-text">Let's build it.</span></h2>
+          <p class="sub">
+            Whether it's a website, a collaboration, or just a hello, I'd love to hear from you.
+          </p>
+
+          <div class="email-pill">
+            <span>you@example.com</span>
+            <button type="button" data-copy="you@example.com">Copy</button>
+          </div>
+
+          <div class="cta2-actions">
+            <a class="btn btn-primary btn-shine" href="mailto:you@example.com">Start a conversation →</a>
+            <a class="btn btn-ghost" href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="btn btn-ghost" href="https://linkedin.com/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          </div>
+
+          <p class="cta2-note"><i></i>Usually replies within 24 hours</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
