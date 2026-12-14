@@ -1,0 +1,255 @@
+---
+import {urlFor} from '../lib/sanity'
+
+interface Project {
+  title: string
+  description?: string
+  image?: any
+  liveUrl?: string
+  repoUrl?: string
+  tags?: string[]
+}
+const { projects = [] } = Astro.props as { projects: Project[] }
+
+const items = projects.map((p) => ({
+  ...p,
+  img: p.image ? urlFor(p.image).width(1200).height(750).fit('crop').url() : null,
+  href: p.liveUrl || p.repoUrl || null,
+}))
+---
+
+{items.length > 0 && (
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Featured projects</h2>
+        <a href="/projects">View all →</a>
+      </div>
+
+      <div class="pj">
+        {items.map((p, i) => (
+<article class={`pj-card pj-reveal${i === 0 ? ' lead' : ''}${i > 0 && i === items.length - 1 && items.length % 2 === 0 ? ' wide' : ''}`} style={`--i:${i}`}>            <div class="pj-media">
+              {p.img
+                ? <img src={p.img} alt={p.title} loading="lazy" />
+                : <div class="pj-ph"><span>{p.title.charAt(0)}</span></div>}
+              <span class="pj-num">{String(i + 1).padStart(2, '0')}</span>
+              {i === 0 && <span class="pj-flag">★ Featured</span>}
+            </div>
+
+            <div class="pj-body">
+              {p.tags && p.tags.length > 0 && (
+                <ul class="pj-tags">
+                  {p.tags.slice(0, 4).map((t) => <li>{t}</li>)}
+                </ul>
+              )}
+
+              <h3>
+                {p.href
+                  ? <a class="pj-link" href={p.href} target="_blank" rel="noopener noreferrer">{p.title}</a>
+                  : p.title}
+              </h3>
+
+              {p.description && <p class="pj-desc">{p.description}</p>}
+
+              {(p.liveUrl || p.repoUrl) && (
+                <div class="pj-actions">
+                  {p.liveUrl && <a class="pj-btn primary" href={p.liveUrl} target="_blank" rel="noopener noreferrer">Live demo ↗</a>}
+                  {p.repoUrl && <a class="pj-btn" href={p.repoUrl} target="_blank" rel="noopener noreferrer">Code ↗</a>}
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .pj { --a: #8b5cf6; --b: #38bdf8; display: grid; gap: 1.6rem; }
+  @media (min-width: 700px) { .pj { grid-template-columns: 1fr 1fr; } }
+
+  .pj-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 24px;
+    background: rgba(128, 128, 128, 0.06);
+    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.25s ease-out, border-color 0.3s, box-shadow 0.3s;
+    will-change: transform;
+  }
+  .pj-card:hover {
+    border-color: var(--a);
+    box-shadow: 0 24px 60px rgba(139, 92, 246, 0.25);
+  }
+  /* mouse-following glow */
+  .pj-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(139, 92, 246, 0.2), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .pj-card:hover::before { opacity: 1; }
+
+ .pj-card.lead, .pj-card.wide { grid-column: 1 / -1; }
+
+@media (min-width: 900px) {
+  .pj-card.lead, .pj-card.wide { flex-direction: row; }
+  .pj-card.wide { flex-direction: row-reverse; }
+  .pj-card.lead .pj-media, .pj-card.wide .pj-media { flex: 1.15; aspect-ratio: auto; min-height: 340px; }
+  .pj-card.lead .pj-body, .pj-card.wide .pj-body { flex: 1; justify-content: center; padding: 2.4rem; }
+  .pj-card.lead h3, .pj-card.wide h3 { font-size: 2rem; }
+}
+
+  /* media */
+  .pj-media { position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
+  .pj-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .pj-card:hover .pj-media img { transform: scale(1.07); }
+  .pj-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8, 10, 20, 0.55), transparent 55%);
+    pointer-events: none;
+  }
+  .pj-ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.45), rgba(56, 189, 248, 0.3));
+  }
+  .pj-ph span { font-size: 4.5rem; font-weight: 800; opacity: 0.85; }
+
+  .pj-num {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 2;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    border-radius: 999px;
+    background: rgba(8, 10, 20, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+  }
+  .pj-flag {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0b0f0d;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--a), var(--b));
+  }
+
+  /* body */
+  .pj-body { display: flex; flex-direction: column; gap: 0.85rem; padding: 1.5rem; flex: 1; }
+  .pj-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none; margin: 0; padding: 0; }
+  .pj-tags li {
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+  }
+  h3 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
+  .pj-link { color: inherit; text-decoration: none; }
+  /* makes the whole card clickable, buttons stay above it */
+  .pj-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .pj-link:focus-visible { outline: 2px solid var(--b); outline-offset: 4px; border-radius: 6px; }
+  .pj-desc { margin: 0; opacity: 0.75; line-height: 1.65; flex: 1; }
+
+  .pj-actions { position: relative; z-index: 4; display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.4rem; }
+  .pj-btn {
+    padding: 0.55rem 1.1rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 999px;
+    transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .pj-btn:hover { transform: translateY(-2px); border-color: var(--a); }
+  .pj-btn.primary { color: #07130e; border: 0; background: linear-gradient(90deg, var(--a), var(--b)); }
+  .pj-btn.primary:hover { box-shadow: 0 8px 22px rgba(139, 92, 246, 0.4); }
+
+  /* scroll reveal (only when JS is ready) */
+  .pj.js-ready .pj-reveal:not(.in) { opacity: 0; }
+  .pj.js-ready .pj-reveal.in {
+    animation: pj-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 120ms);
+  }
+  @keyframes pj-up { from { opacity: 0; translate: 0 36px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pj-card, .pj-media img { transition: none; }
+    .pj.js-ready .pj-reveal.in { animation: none; }
+  }
+</style>
+
+<script>
+  function initProjects() {
+    const root = document.querySelector<HTMLElement>('.pj')
+    if (!root || root.dataset.ready) return
+    root.dataset.ready = '1'
+
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.pj-card'))
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+    if (!reduce && 'IntersectionObserver' in window) {
+      root.classList.add('js-ready')
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+        })
+      }, { threshold: 0.12 })
+      cards.forEach((c) => io.observe(c))
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect()
+        const x = e.clientX - r.left
+        const y = e.clientY - r.top
+        card.style.setProperty('--mx', `${x}px`)
+        card.style.setProperty('--my', `${y}px`)
+        if (fine && !reduce) {
+          card.style.setProperty('--ry', `${(x / r.width - 0.5) * 6}deg`)
+          card.style.setProperty('--rx', `${-(y / r.height - 0.5) * 6}deg`)
+        }
+      })
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--rx', '0deg')
+        card.style.setProperty('--ry', '0deg')
+      })
+    })
+  }
+
+  initProjects()
+  document.addEventListener('astro:page-load', initProjects)
+</script>
