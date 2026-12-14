@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css'
+import CustomCursor from '../components/CustomCursor.astro';
 const {title = 'My Portfolio', description = 'Portfolio and blog'} = Astro.props
 const path = Astro.url.pathname
 const links = [
@@ -15,6 +16,7 @@ const links = [
     <meta name="description" content={description} />
     <title>{title}</title>
   </head>
+  <CustomCursor />
   <body>
     <div class="progress" id="progress"></div>
            <script>

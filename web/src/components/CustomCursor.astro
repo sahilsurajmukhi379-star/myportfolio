@@ -1,0 +1,61 @@
+---
+---
+<div id="cursor-dot" aria-hidden="true"></div>
+
+<style>
+  #cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: #6ee7b7;
+    box-shadow: 0 0 16px 4px rgba(110, 231, 183, 0.55);
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transition: width 0.2s, height 0.2s, margin 0.2s, opacity 0.2s;
+  }
+  #cursor-dot.visible { opacity: 1; }
+  #cursor-dot.active {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    opacity: 0.5;
+  }
+  @media (hover: none), (pointer: coarse) {
+    #cursor-dot { display: none; }
+  }
+</style>
+
+<script>
+  const dot = document.getElementById('cursor-dot');
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (dot && canHover) {
+    let x = 0, y = 0, cx = 0, cy = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      dot.classList.add('visible');
+    });
+
+    document.addEventListener('mouseleave', () => dot.classList.remove('visible'));
+
+    document.addEventListener('mouseover', (e) => {
+      const el = e.target as HTMLElement;
+      dot.classList.toggle('active', !!el.closest('a, button, [role="button"]'));
+    });
+
+    const loop = () => {
+      cx += (x - cx) * 0.2;
+      cy += (y - cy) * 0.2;
+      dot.style.transform = `translate(${cx}px, ${cy}px)`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+</script>
