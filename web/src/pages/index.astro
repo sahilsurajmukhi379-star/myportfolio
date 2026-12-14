@@ -5,6 +5,7 @@ import ProjectCard from '../components/ProjectCard.astro'
 import PostRow from '../components/PostRow.astro'
 import FAQ from '../components/FAQ.astro'
 import ContactForm from '../components/ContactForm.astro'
+import Skills from '../components/Skills.astro'
 
 const projects: any[] = await sanityClient.fetch(
   `*[_type == "project"] | order(_createdAt desc)[0...3]{title, description, image, liveUrl, repoUrl, tags}`
@@ -97,39 +98,7 @@ const timeline = [
   </section>
 
   <!-- SKILLS -->
-  <section class="section">
-    <div class="container">
-      <div class="center-head reveal">
-        <span class="eyebrow">What I do</span>
-        <h2>Skills and tools</h2>
-        <p class="section-sub">Technologies I use to design, build, and ship.</p>
-      </div>
-
-      <div class="skills-grid">
-        {skills.map((s, i) => (
-          <div class={`skill reveal-scale d${(i % 3) + 1}`} style={`--level:${s.level ?? 0}`}>
-            <div class="ring"><span>{s.icon}</span></div>
-            <div class="skill-info">
-              <h3>{s.name}</h3>
-              <p>{s.desc}</p>
-              <div class="skill-meta">
-                <b data-count={s.level ?? 0} data-suffix="%">0%</b>
-                <em>{levelLabel(s.level ?? 0)}</em>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {tools.length > 0 && (
-        <div class="marquee reveal">
-          <div class="marquee-track">
-            {[...tools, ...tools].map((t) => <span class="tool">{t}</span>)}
-          </div>
-        </div>
-      )}
-    </div>
-  </section>
+ <Skills skills={skills} />
 
   <!-- JOURNEY -->
   <section class="section">
