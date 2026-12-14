@@ -4,6 +4,7 @@ import {sanityClient, urlFor} from '../lib/sanity'
 import ProjectCard from '../components/ProjectCard.astro'
 import PostRow from '../components/PostRow.astro'
 import FAQ from '../components/FAQ.astro'
+import ContactForm from '../components/ContactForm.astro'
 
 const projects: any[] = await sanityClient.fetch(
   `*[_type == "project"] | order(_createdAt desc)[0...3]{title, description, image, liveUrl, repoUrl, tags}`
@@ -179,7 +180,7 @@ const timeline = [
     </div>
   </section>
 <FAQ />
-
+<ContactForm />
   <!-- CONTACT CTA -->
   <section class="section">
     <div class="container">
