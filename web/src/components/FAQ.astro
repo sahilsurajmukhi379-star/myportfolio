@@ -1,0 +1,193 @@
+---
+const faqs = [
+  {
+    q: 'How long does a website take?',
+    a: 'A typical business website takes 2 to 4 weeks, depending on the number of pages and features. Online stores and custom automations can take longer. I give you a clear timeline before we start.',
+  },
+  {
+    q: 'How much does a project cost?',
+    a: 'It depends on the scope. Send me a short description of what you need and I will reply with a quote, usually within 24 hours.',
+  },
+  {
+    q: 'Do you offer maintenance and support?',
+    a: 'Yes. After launch I can handle updates, backups, security checks and small changes, either as needed or on a monthly plan.',
+  },
+  {
+    q: 'Which platforms do you work with?',
+    a: 'WordPress, Shopify, GoHighLevel and custom Astro sites, plus automations with n8n and Voice AI agents.',
+  },
+  {
+    q: 'Will my website work on mobile?',
+    a: 'Yes. Every site I build is responsive and tested on phones, tablets and desktops.',
+  },
+  {
+    q: 'Can I edit the content myself?',
+    a: 'Yes. I set up an easy editor so you can change text, images and posts without touching any code. I also show you how to use it.',
+  },
+];
+---
+
+<section id="faq" class="faq">
+  <div class="faq-wrap">
+    <div class="faq-intro faq-reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions? <span class="gradient-text">Answered.</span></h2>
+      <p class="sub">Quick answers to the things people ask most. Can't find yours? Just ask.</p>
+      <a class="btn btn-primary" href="#contact">Ask me directly →</a>
+    </div>
+
+    <div class="faq-list">
+      {faqs.map((f, i) => (
+        <details class="faq-item faq-reveal" name="faq" style={`--i:${i + 1}`} open={i === 0}>
+          <summary>
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="q">{f.q}</span>
+            <span class="icon" aria-hidden="true"></span>
+          </summary>
+          <div class="answer"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    --accent: #6ee7b7;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+    interpolate-size: allow-keywords;
+  }
+  .faq-wrap { display: grid; gap: 2.5rem; }
+  @media (min-width: 900px) {
+    .faq-wrap { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; align-items: start; }
+    .faq-intro { position: sticky; top: 6rem; }
+  }
+
+  h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0.5rem 0 0.8rem; line-height: 1.15; }
+  .sub { opacity: 0.7; margin: 0 0 1.8rem; line-height: 1.6; }
+
+  .faq-list { display: grid; gap: 0.9rem; }
+
+  .faq-item {
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    border-radius: 16px;
+    background: rgba(128, 128, 128, 0.05);
+    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  }
+  .faq-item:hover { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  .faq-item[open] {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), rgba(128, 128, 128, 0.04));
+    box-shadow: 0 10px 35px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.15rem 1.4rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 16px; }
+
+  .num {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    opacity: 0.4;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .faq-item[open] .num { opacity: 1; color: var(--accent); }
+  .q { flex: 1; }
+
+  .icon {
+    position: relative;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    transition: background 0.3s, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .icon::before, .icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 2px;
+    background: var(--accent);
+    transform: translate(-50%, -50%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+  }
+  .icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .faq-item[open] .icon { background: var(--accent); transform: rotate(180deg); }
+  .faq-item[open] .icon::before,
+  .faq-item[open] .icon::after { background: #0b0f0d; }
+  .faq-item[open] .icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+
+  /* smooth open/close (modern browsers; others just open instantly) */
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: block-size 0.4s ease, opacity 0.4s ease, content-visibility 0.4s allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; opacity: 1; }
+
+  .answer p {
+    margin: 0;
+    padding: 0 1.4rem 1.4rem 3.7rem;
+    opacity: 0.8;
+    line-height: 1.7;
+  }
+
+  /* scroll reveal, only active when JS is ready */
+  .faq.js-ready .faq-reveal { opacity: 0; }
+  .faq.js-ready .faq-reveal.in {
+    animation: faq-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  @keyframes faq-up {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item, .icon, .icon::before, .icon::after, .faq-item::details-content { transition: none; }
+    .faq.js-ready .faq-reveal.in { animation: none; opacity: 1; }
+  }
+</style>
+
+<script>
+  function initFaq() {
+    const section = document.querySelector<HTMLElement>('.faq');
+    if (!section || section.dataset.ready) return;
+    section.dataset.ready = '1';
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+
+    section.classList.add('js-ready');
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    section.querySelectorAll('.faq-reveal').forEach((el) => io.observe(el));
+  }
+
+  initFaq();
+  document.addEventListener('astro:page-load', initFaq);
+</script>
