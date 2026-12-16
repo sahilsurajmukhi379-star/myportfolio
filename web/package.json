@@ -12,6 +12,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@elevenlabs/client": "^1.43.0",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
     "astro": "^7.4.14",
