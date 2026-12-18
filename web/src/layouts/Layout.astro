@@ -2,6 +2,7 @@
 import '../styles/global.css'
 import CustomCursor from '../components/CustomCursor.astro';
 import { ClientRouter } from "astro:transitions";
+import ChatWidget from '../components/ChatWidget.astro'
 
 const {title = 'My Portfolio', description = 'Portfolio and blog'} = Astro.props
 const path = Astro.url.pathname
@@ -20,6 +21,7 @@ const links = [
       <ClientRouter />
   </head>
   <!-- <CustomCursor /> -->
+   <ChatWidget />
   <body>
       <CustomCursor transition:persist />
 
@@ -297,7 +299,7 @@ const links = [
 </script>
     <header class="site-header">
       <nav class="container nav">
-        <a href="/" class="logo">Sahil<span>Surajmukhi</span></a>
+        <a href="/" class="logo"><img src="/logo.png"></a>
         <div class="nav-links">
           {links.map((l) => (
             <a
