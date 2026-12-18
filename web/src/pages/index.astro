@@ -38,19 +38,33 @@ const timeline = [
 ---
 <Layout title="Sahil Surajmukhi | Web Developer">
   <!-- HERO -->
-  <section class="hero">
-    <div class="orb one"></div>
-    <div class="orb two"></div>
-    <div class="container">
-      <span class="badge"><i></i> Open to new opportunities</span>
-      <h1>Hi, I'm <span class="gradient-text">Sahil Surajmukhi</span>. I build <span class="typed"> websites.</span><span class="cursor"></span></h1>      <p class="lead">
-        Web developer at Oxeenit Pro Solutions. I build websites, online stores,
-        and AI-powered automations that help businesses grow.
+<section class="hero">
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+
+  <div class="container hero-grid">
+    <!-- LEFT: HERO CONTENT -->
+    <div class="hero-content">
+      <span class="badge">
+        <i></i> Open to new opportunities
+      </span>
+
+      <h1>
+        Hi, I'm <span class="gradient-text">Sahil Surajmukhi</span>.
+        I build <span class="typed"> websites.</span>
+        <span class="cursor"></span>
+      </h1>
+
+      <p class="lead">
+        Web developer at Oxeenit Pro Solutions. I build websites,
+        online stores, and AI-powered automations that help businesses grow.
       </p>
+
       <div class="hero-actions">
         <a class="btn btn-primary" href="/projects">View my work</a>
         <a class="btn btn-ghost" href="/blog">Read the blog</a>
       </div>
+
       <div class="chips">
         <span class="chip">WordPress</span>
         <span class="chip">Shopify</span>
@@ -59,7 +73,13 @@ const timeline = [
         <span class="chip">Voice AI</span>
       </div>
     </div>
-  </section>
+
+    <!-- RIGHT: CONTACT FORM -->
+    <div class="hero-contact">
+      <ContactForm />
+    </div>
+  </div>
+</section>
 
   <!-- ABOUT -->
   <section class="section" id="about">
@@ -140,7 +160,6 @@ const timeline = [
     </div>
   </section>
   <VoiceDemo />
-  <ContactForm />
 <FAQ />
 
   <!-- CONTACT CTA -->
