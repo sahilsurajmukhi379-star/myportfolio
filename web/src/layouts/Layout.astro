@@ -297,20 +297,24 @@ const links = [
     }
   })
 </script>
-    <header class="site-header">
-      <nav class="container nav">
-        <a href="/" class="logo"><img src="/logo.png"></a>
-        <div class="nav-links">
-          {links.map((l) => (
-            <a
-              href={l.href}
-              class={(l.href === '/' ? path === '/' : path.startsWith(l.href)) ? 'active' : ''}
-            >{l.label}</a>
-          ))}
-        </div>
-      </nav>
-    </header>
+<header class="site-header">
+  <nav class="container nav">
+<a href="/" class="logo"><img src="/logo.png"></a>
+    <div class="nav-links">
+      {links.map((l) => (
+        <a
+          href={l.href}
+          class={(l.href === '/' ? path === '/' : path.startsWith(l.href)) ? 'active' : ''}
+        >{l.label}</a>
+      ))}
+    </div>
 
+    <div class="nav-right">
+      <!-- if you added the theme toggle, move its <button id="theme-toggle"> here -->
+      <a href="/#contact" class="nav-cta">Hire me</a>
+    </div>
+  </nav>
+</header>
     <slot />
 
     <footer class="site-footer">
